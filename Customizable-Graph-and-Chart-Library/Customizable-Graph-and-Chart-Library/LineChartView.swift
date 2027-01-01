@@ -19,7 +19,7 @@ struct LineChartView: View {
             let maxValue = data.map { $0.value }.max() ?? 1
             let minValue = data.map { $0.value }.min() ?? 0
             let chartHeight = geometry.size.height * 0.8
-            let chartWidth = geometry.size.width - 60 // Leave space for Y-axis labels
+            let chartWidth = max(0, geometry.size.width - 60) // Leave space for Y-axis labels
 
             VStack {
                 ZStack {
@@ -38,13 +38,13 @@ struct LineChartView: View {
                     // Line chart
                     Path { path in
                         guard let firstPoint = data.first else { return }
-                        let startX = 40.0
-                        let startY = chartHeight * (1 - CGFloat((firstPoint.value - minValue) / (maxValue - minValue)))
+                        let startX = data.count == 1 ? 40 + chartWidth / 2 : 40
+                        let startY = maxValue == minValue ? chartHeight / 2 : chartHeight * (1 - CGFloat((firstPoint.value - minValue) / (maxValue - minValue)))
                         path.move(to: CGPoint(x: startX, y: startY))
 
                         for (index, point) in data.enumerated() {
-                            let x = 40 + chartWidth * CGFloat(index) / CGFloat(data.count - 1)
-                            let y = chartHeight * (1 - CGFloat((point.value - minValue) / (maxValue - minValue)))
+                            let x = data.count == 1 ? 40 + chartWidth / 2 : 40 + chartWidth * CGFloat(index) / CGFloat(data.count - 1)
+                            let y = maxValue == minValue ? chartHeight / 2 : chartHeight * (1 - CGFloat((point.value - minValue) / (maxValue - minValue)))
                             path.addLine(to: CGPoint(x: x, y: y))
                         }
                     }
@@ -58,8 +58,8 @@ struct LineChartView: View {
                     // Points
                     if showPoints {
                         ForEach(Array(data.enumerated()), id: \.offset) { index, point in
-                            let x = 40 + chartWidth * CGFloat(index) / CGFloat(data.count - 1)
-                            let y = chartHeight * (1 - CGFloat((point.value - minValue) / (maxValue - minValue)))
+                            let x = data.count == 1 ? 40 + chartWidth / 2 : 40 + chartWidth * CGFloat(index) / CGFloat(data.count - 1)
+                            let y = maxValue == minValue ? chartHeight / 2 : chartHeight * (1 - CGFloat((point.value - minValue) / (maxValue - minValue)))
 
                             Circle()
                                 .fill(lineColor)
