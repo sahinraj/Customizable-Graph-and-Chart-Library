@@ -13,7 +13,7 @@ struct BarChartView: View {
     var body: some View {
         GeometryReader { geometry in
             let maxValue = data.map { $0.value }.max() ?? 1
-            let barWidth: CGFloat = geometry.size.width / CGFloat(data.count * 2) // Dynamic bar width
+            let barWidth: CGFloat = geometry.size.width / CGFloat(max(1, data.count * 2)) // Dynamic bar width
             
             HStack(alignment: .bottom, spacing: barWidth / 2) {
                 ForEach(data) { entry in
@@ -28,7 +28,7 @@ struct BarChartView: View {
                             .fill(entry.color)
                             .frame(
                                 width: barWidth,
-                                height: CGFloat(entry.value) / CGFloat(maxValue) * geometry.size.height * 0.7 // Scale bar height
+                                height: (maxValue > 0 ? CGFloat(max(0, entry.value) / maxValue) : 0) * geometry.size.height * 0.7 // Scale bar height
                             )
 
                         // Label below each bar
